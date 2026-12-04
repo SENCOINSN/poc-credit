@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logout-btn {
+  padding: 8px 12px;
+  font-size: 12px;
+}

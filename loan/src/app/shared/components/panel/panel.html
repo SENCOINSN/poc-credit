@@ -1,0 +1,13 @@
+<div class="panel">
+  @if (title() || showHeader()) {
+    <div class="panel-header">
+      @if (title()) {
+        <h3>{{ title() }}</h3>
+      } @else {
+        <span></span>
+      }
+      <ng-content select="[panelActions]" />
+    </div>
+  }
+  <ng-content />
+</div>

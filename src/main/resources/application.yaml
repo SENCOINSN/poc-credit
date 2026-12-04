@@ -1,0 +1,147 @@
+spring:
+  application:
+    name: poc-credit
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 100MB
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?currentSchema=db_credit}
+
+    username: ${SPRING_DATASOURCE_USERNAME:temporal}
+    password: ${SPRING_DATASOURCE_PASSWORD:temporal}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/loan
+
+  # Kafka — bus de notifications (mail)
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: poc-credit-notifications
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.sid.gl.notification.MailNotificationEvent
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: true
+
+  # SMTP (ex. Mailhog en local : localhost:1025)
+  mail:
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:1025}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+bootui:
+  enabled: true
+
+# OpenAPI / Swagger UI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    tryItOutEnabled: true
+    oauth:
+      client-id: ${openapi.keycloak.client-id:loan-cli}
+      realm: ${openapi.keycloak.realm:loan}
+      app-name: poc-credit
+      use-pkce-with-authorization-code-grant: true
+  show-actuator: false
+
+openapi:
+  title: POC Credit API
+  description: |
+    API BankManager — workflow Temporal de demande de crédit
+    (KYC → scoring → manager → signature → déblocage).
+    Authentifiez-vous via Keycloak (Authorize) avant de tester.
+  version: 1.0.0
+  keycloak:
+    auth-server-url: http://localhost:8080
+    realm: loan
+    client-id: loan-cli
+
+# Temporal (docker-compose maps gRPC to localhost:7233)
+temporal:
+  target: 127.0.0.1:7233
+  namespace: default
+
+# MinIO (S3-compatible) — pièces jointes des demandes de crédit
+minio:
+  endpoint: http://87.106.141.223:9001/
+  access-key: 2KP6hsrNIeuCm9Rl9plP
+  secret-key: OnfFTSjBlC09qS8a3NLItigkhjXqtd3WP9pGdvGX
+  bucket: sencoin-bucket
+  region: us-east-1
+
+notification:
+  kafka:
+    topic: credit.notifications.mail
+  mail:
+    from: ${NOTIFICATION_MAIL_FROM:noreply@bankmanager.local}
+
+# Scoring bancaire générique paramétrable
+scoring:
+  scale-max: 1000
+  weights:
+    debt-to-income: 0.35
+    loan-to-income: 0.25
+    employment-seniority: 0.20
+    existing-client: 0.10
+    guarantor: 0.10
+  thresholds:
+    auto-reject-below: 400
+    auto-approve-above: 700
+  conditions:
+    - code: MAX_DTI
+      expression: debtToIncomeRatio > 0.45
+      effect: REJECT
+      penalty: 0
+    - code: MIN_SENIORITY
+      expression: employmentSeniorityMonths < 6
+      effect: PENALTY
+      penalty: 80
+    - code: HIGH_AMOUNT
+      expression: requestedAmount > 500000
+      effect: FORCE_MANUAL_REVIEW
+      penalty: 0
+
+workflow:
+  human-timeout-days: 7
+  task-queue: LOAN_TASK_QUEUE
+  default-kyc-email: ${WORKFLOW_KYC_EMAIL:kyc@bank.local}
+  default-advisor-email: ${WORKFLOW_ADVISOR_EMAIL:advisor@bank.local}
+  default-manager-email: ${WORKFLOW_MANAGER_EMAIL:manager@bank.local}
+
+
+server:
+  port: 9898

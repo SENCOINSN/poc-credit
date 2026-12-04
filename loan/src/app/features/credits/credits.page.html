@@ -1,0 +1,48 @@
+<app-page-header
+  [title]="pageTitle()"
+  [subtitle]="pageSubtitle()"
+/>
+
+<div class="stats">
+  <app-stat-card label="Total demandes" [value]="stats().total" />
+  <app-stat-card label="En attente" [value]="stats().pending" />
+  <app-stat-card label="En étude" [value]="stats().underReview ?? 0" />
+  <app-stat-card label="Acceptées" [value]="stats().accepted" />
+</div>
+
+<app-panel [title]="listTitle()">
+  @if (canCreate) {
+    <a panelActions class="btn" routerLink="/credits/new">+ Nouvelle demande</a>
+  }
+
+  <div class="filters">
+    <input
+      type="text"
+      [placeholder]="isClient ? 'Rechercher une référence...' : 'Rechercher un client...'"
+      [(ngModel)]="filter.search"
+      (ngModelChange)="reload()"
+    />
+    <select [(ngModel)]="filter.status" (ngModelChange)="reload()">
+      <option value="">Tous les statuts</option>
+      <option [value]="CreditStatus.DRAFT">Brouillon</option>
+      <option [value]="CreditStatus.PENDING_KYC">En attente KYC</option>
+      <option [value]="CreditStatus.SUBMITTED">En attente</option>
+      <option [value]="CreditStatus.UNDER_REVIEW">En étude</option>
+      <option [value]="CreditStatus.ACCEPTED">Acceptée</option>
+      <option [value]="CreditStatus.REJECTED">Refusée</option>
+    </select>
+    <select [(ngModel)]="filter.creditType" (ngModelChange)="reload()">
+      <option value="">Tous les crédits</option>
+      <option [value]="CreditType.IMMOBILIER">Immobilier</option>
+      <option [value]="CreditType.CONSOMMATION">Consommation</option>
+      <option [value]="CreditType.AUTOMOBILE">Automobile</option>
+      <option [value]="CreditType.PROFESSIONNEL">Professionnel</option>
+    </select>
+  </div>
+
+  <app-data-table
+    [columns]="columns"
+    [data]="rows()"
+    [actions]="actions"
+  />
+</app-panel>

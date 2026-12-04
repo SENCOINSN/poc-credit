@@ -1,0 +1,18 @@
+<aside class="sidebar">
+  <div class="logo">BANK<span>MANAGER</span></div>
+<!--  <div class="profile-chip">{{ profileLabel }}</div>-->
+
+  @for (section of sections(); track section.title) {
+    <div class="menu-title">{{ section.title }}</div>
+    @for (item of section.items; track item.route) {
+      <a
+        class="menu-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.exact === true }"
+      >
+        <span>{{ item.icon }}</span> {{ item.label }}
+      </a>
+    }
+  }
+</aside>

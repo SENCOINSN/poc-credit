@@ -1,0 +1,156 @@
+<app-page-header
+  title="Nouvelle demande de crédit"
+  subtitle="Renseignez les informations du crédit puis joignez vos justificatifs."
+/>
+
+<form class="new-credit-form" (ngSubmit)="$event.preventDefault()">
+  <app-panel title="Informations de la demande">
+    <div class="form-grid">
+      <label class="field">
+        <span>Email client</span>
+        <input type="email" [value]="clientEmail" name="clientEmail" readonly />
+      </label>
+
+      <label class="field">
+        <span>Type de crédit</span>
+        <select [(ngModel)]="creditType" name="creditType" required>
+          <option [ngValue]="null" disabled>Sélectionner…</option>
+          <option [ngValue]="CreditType.IMMOBILIER">Immobilier</option>
+          <option [ngValue]="CreditType.CONSOMMATION">Consommation</option>
+          <option [ngValue]="CreditType.AUTOMOBILE">Automobile</option>
+          <option [ngValue]="CreditType.PROFESSIONNEL">Professionnel</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Montant (DH)</span>
+        <input
+          type="number"
+          [(ngModel)]="amount"
+          name="amount"
+          min="1"
+          step="100"
+          placeholder="Ex. 150000"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Durée (mois)</span>
+        <input
+          type="number"
+          [(ngModel)]="durationMonths"
+          name="durationMonths"
+          min="1"
+          max="360"
+          placeholder="Ex. 60"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Taux d’intérêt (% annuel)</span>
+        <input
+          type="number"
+          [(ngModel)]="interestRate"
+          name="interestRate"
+          min="0"
+          max="100"
+          step="0.01"
+          placeholder="Ex. 4.50"
+        />
+      </label>
+
+      <label class="field field-span-2">
+        <span>Objet / motif</span>
+        <textarea
+          [(ngModel)]="purpose"
+          name="purpose"
+          rows="3"
+          placeholder="Décrivez l’objet du financement…"
+          required
+        ></textarea>
+      </label>
+    </div>
+  </app-panel>
+
+  <app-panel title="Documents justificatifs">
+    <p class="docs-intro">
+      Formats acceptés : <strong>pdf, png, jpeg, jpg</strong>.
+      Documents obligatoires : CIN, justificatif de domicile, bulletin de salaire.
+    </p>
+
+    <div class="docs-grid">
+      @for (slot of documentSlots(); track slot.type) {
+        <div
+          class="doc-card"
+          [class.has-file]="!!slot.file"
+          [class.required]="slot.required"
+        >
+          <div class="doc-card-head">
+            <h4>
+              {{ slot.label }}
+              @if (slot.required) {
+                <span class="req-star">*</span>
+              }
+            </h4>
+            <p>{{ slot.hint }}</p>
+          </div>
+
+          <label class="file-picker">
+            <input
+              type="file"
+              accept=".pdf,.png,.jpeg,.jpg,application/pdf,image/png,image/jpeg"
+              (change)="onFileSelected(slot.type, $event)"
+            />
+            <span class="file-picker-btn">
+              {{ slot.file ? 'Changer le fichier' : 'Choisir un fichier' }}
+            </span>
+          </label>
+
+          @if (slot.file) {
+            <div class="file-selected">
+              <span class="file-name" [title]="slot.file.name">{{ slot.file.name }}</span>
+              <button
+                type="button"
+                class="btn btn-light btn-tiny"
+                (click)="clearFile(slot.type)"
+              >
+                Retirer
+              </button>
+            </div>
+          } @else {
+            <p class="file-empty">Aucun fichier sélectionné</p>
+          }
+        </div>
+      }
+    </div>
+  </app-panel>
+
+  @if (error()) {
+    <p class="error-message">{{ error() }}</p>
+  }
+  @if (message()) {
+    <p class="success-message">{{ message() }}</p>
+  }
+
+  <div class="form-actions">
+    <button
+      type="button"
+      class="btn"
+      [disabled]="submitting()"
+      (click)="submit()"
+    >
+      {{ submitting() ? 'Soumission…' : 'Soumettre (KYC)' }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-light"
+      [disabled]="submitting()"
+      (click)="saveDraft()"
+    >
+      Enregistrer brouillon
+    </button>
+    <a class="btn btn-light" routerLink="/credits">Annuler</a>
+  </div>
+</form>

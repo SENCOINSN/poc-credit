@@ -1,0 +1,325 @@
+@if (loading()) {
+  <p class="loading">Chargement du dossier…</p>
+} @else if (credit(); as c) {
+  <app-page-header
+    [title]="'Dossier ' + c.reference"
+    subtitle="Détail de la demande de crédit."
+  />
+
+  <app-panel title="Informations">
+    <div class="detail-grid">
+      <p><strong>Référence :</strong> {{ c.reference }}</p>
+      <p><strong>Client :</strong> {{ c.clientName || '—' }}</p>
+      <p><strong>Email :</strong> {{ c.clientEmail || '—' }}</p>
+      <p><strong>Type :</strong> {{ creditService.typeLabel(c.creditType) }}</p>
+      <p><strong>Montant :</strong> {{ c.amount | currencyDh }}</p>
+      <p><strong>Durée :</strong> {{ c.durationMonths ?? '—' }} mois</p>
+      <p><strong>Date :</strong> {{ creditService.formatDate(c.createdAt) }}</p>
+      <p>
+        <strong>Statut :</strong>
+        <app-status-badge [status]="c.status" />
+      </p>
+      @if (c.currentValidationLevel) {
+        <p><strong>Niveau validation :</strong> {{ c.currentValidationLevel }}</p>
+      }
+      @if (c.score != null) {
+        <p><strong>Score :</strong> {{ c.score }} ({{ c.scoringDecision || '—' }})</p>
+      }
+      @if (c.workflowId) {
+        <p><strong>Workflow :</strong> {{ c.workflowId }}</p>
+      }
+    </div>
+  </app-panel>
+
+  <app-panel title="Documents justificatifs">
+    @if (documents().length === 0) {
+      <p class="muted">Aucun document joint à ce dossier.</p>
+    } @else {
+      <table class="docs-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Fichier</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doc of documents(); track doc.id) {
+            <tr>
+              <td>{{ documentService.typeLabel(doc.type) }}</td>
+              <td>{{ doc.fileName }}</td>
+              <td>{{ creditService.formatDate(doc.uploadedAt) }}</td>
+              <td>
+                <button type="button" class="btn btn-light btn-tiny" (click)="download(doc)">
+                  Télécharger
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </app-panel>
+
+  @if (showDecisionPanel()) {
+    <app-panel title="Actions workflow">
+      <label class="comment-field">
+        <span>Commentaire (optionnel)</span>
+        <textarea
+          rows="3"
+          [(ngModel)]="comment"
+          name="comment"
+          placeholder="Motif de validation / rejet / demande d’info…"
+          [disabled]="acting()"
+        ></textarea>
+      </label>
+
+      @if (showKycActions()) {
+        <div class="action-block">
+          <h4>Décision KYC</h4>
+          <p class="muted">Endpoints : POST …/kyc/decision</p>
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn btn-success"
+              [disabled]="acting()"
+              (click)="decideKyc('APPROVED')"
+            >
+              Valider KYC
+            </button>
+            <button
+              type="button"
+              class="btn btn-warn"
+              [disabled]="acting()"
+              (click)="decideKyc('REQUEST_INFO')"
+            >
+              Demander infos
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              [disabled]="acting()"
+              (click)="decideKyc('REJECTED')"
+            >
+              Rejeter
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (showAdvisorActions()) {
+        <div class="action-block">
+          <h4>Scoring Advisor (manuel)</h4>
+          <p class="muted">
+            Calculez le score avec les paramètres ci-dessous, puis statuez.
+            Aucun rejet automatique.
+          </p>
+          <div class="score-grid">
+            <label>
+              Revenu mensuel (DH)
+              <input type="number" [(ngModel)]="monthlyIncome" name="monthlyIncome" min="1" />
+            </label>
+            <label>
+              Charges / dettes mensuelles (DH)
+              <input type="number" [(ngModel)]="monthlyDebt" name="monthlyDebt" min="0" />
+            </label>
+            <label>
+              Ancienneté emploi (mois)
+              <input
+                type="number"
+                [(ngModel)]="employmentSeniorityMonths"
+                name="employmentSeniorityMonths"
+                min="0"
+              />
+            </label>
+            <label>
+              Âge
+              <input type="number" [(ngModel)]="age" name="age" min="18" />
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="existingClient" name="existingClient" />
+              Client existant
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="guarantor" name="guarantor" />
+              Garant
+            </label>
+          </div>
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn"
+              [disabled]="acting() || scoring()"
+              (click)="calculateAdvisorScore()"
+            >
+              {{ scoring() ? 'Calcul…' : 'Calculer le score' }}
+            </button>
+          </div>
+
+          @if (scorePreview(); as preview) {
+            <div class="score-result">
+              <p><strong>Score :</strong> {{ preview.score }}</p>
+              <p>
+                <strong>Suggestion moteur :</strong> {{ preview.suggestedDecision }}
+                <span class="muted">(indicatif uniquement)</span>
+              </p>
+              @if (preview.triggeredRules?.length) {
+                <p><strong>Règles :</strong> {{ preview.triggeredRules.join(', ') }}</p>
+              }
+            </div>
+          }
+
+          <h4 class="mt">Décision Advisor</h4>
+          <p class="muted">POST …/advisor/decision — motif obligatoire en cas de rejet</p>
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn btn-success"
+              [disabled]="acting()"
+              (click)="decideAdvisor('APPROVED')"
+            >
+              Accepter
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              [disabled]="acting()"
+              (click)="decideAdvisor('REJECTED')"
+            >
+              Rejeter (avec motif)
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (showManagerActions()) {
+        <div class="action-block">
+          <h4>Décision Manager</h4>
+          <p class="muted">Endpoint : POST …/manager/decision</p>
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn btn-success"
+              [disabled]="acting()"
+              (click)="decideManager('APPROVED')"
+            >
+              Approuver
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              [disabled]="acting()"
+              (click)="decideManager('REJECTED')"
+            >
+              Rejeter
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (showClientDocsCompleted()) {
+        <div class="action-block">
+          <h4>Complément de dossier</h4>
+          <p class="muted">Endpoint : POST …/documents/completed</p>
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn"
+              [disabled]="acting()"
+              (click)="completeDocuments()"
+            >
+              Documents complémentaires fournis
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (showContractActions()) {
+        <div class="action-block">
+          <h4>Contrat de prêt</h4>
+          <p class="muted">
+            Prévisualisez le PDF du contrat. La signature électronique déclenche
+            le déblocage des fonds.
+          </p>
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn"
+              [disabled]="acting() || loadingPdf()"
+              (click)="openContractPreview()"
+            >
+              {{ loadingPdf() ? 'Chargement…' : 'Prévisualiser le contrat PDF' }}
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (showKycActions() || showAdvisorActions() || showManagerActions()) {
+        <div class="action-block secondary">
+          <button
+            type="button"
+            class="btn btn-light"
+            [disabled]="acting()"
+            (click)="rejectAtCurrentLevel()"
+          >
+            Rejet rapide (niveau courant)
+          </button>
+          <span class="muted">POST …/reject</span>
+        </div>
+      }
+    </app-panel>
+  }
+
+  @if (success()) {
+    <p class="success-message">{{ success() }}</p>
+  }
+  @if (error()) {
+    <p class="error-message">{{ error() }}</p>
+  }
+
+  <div class="detail-actions">
+    <a class="btn btn-light" routerLink="/credits">Retour à la liste</a>
+  </div>
+
+  @if (showContractModal()) {
+    <div class="modal-backdrop" (click)="closeContractPreview()">
+      <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Contrat de prêt — {{ reference }}</h3>
+          <button type="button" class="btn btn-light btn-tiny" (click)="closeContractPreview()">
+            Fermer
+          </button>
+        </div>
+        <div class="modal-body">
+          @if (contractPdfSafeUrl(); as pdfUrl) {
+            <iframe [src]="pdfUrl" title="Prévisualisation contrat PDF"></iframe>
+          } @else {
+            <p class="muted">Chargement du PDF…</p>
+          }
+        </div>
+        <div class="modal-footer">
+          @if (canSignContract()) {
+            <button
+              type="button"
+              class="btn btn-success"
+              [disabled]="acting()"
+              (click)="signContractFromPreview()"
+            >
+              {{ acting() ? 'Signature…' : 'Signer le document' }}
+            </button>
+          } @else {
+            <p class="muted">La signature est réservée au client emprunteur.</p>
+          }
+          <button type="button" class="btn btn-light" (click)="closeContractPreview()">
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+} @else {
+  <app-empty-state [message]="error() || 'Dossier introuvable.'">
+    <a class="btn btn-light" routerLink="/credits">Retour</a>
+  </app-empty-state>
+}

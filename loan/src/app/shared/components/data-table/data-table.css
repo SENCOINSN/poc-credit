@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+td .btn {
+  margin-right: 6px;
+}

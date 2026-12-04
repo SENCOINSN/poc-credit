@@ -1,0 +1,803 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BankManager - Gestion des crédits</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5f9;
+            color: #263445;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: #12345a;
+            color: white;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            padding: 10px;
+            margin-bottom: 35px;
+        }
+
+        .logo span {
+            color: #70b7ed;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #9eafc4;
+            margin: 20px 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 14px;
+            color: #d9e3ef;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #24547f;
+            color: white;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            height: 75px;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .topbar h3 {
+            color: #12345a;
+        }
+
+        .user {
+            font-size: 14px;
+            color: #526276;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            color: #12345a;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #8390a1;
+            font-size: 14px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            border-left: 4px solid #12345a;
+        }
+
+        .stat-card small {
+            color: #8793a3;
+            font-size: 13px;
+        }
+
+        .stat-card h2 {
+            font-size: 26px;
+            margin-top: 12px;
+            color: #12345a;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            margin-top: 8px;
+            color: #738196;
+        }
+
+        /* TABLE */
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h3 {
+            color: #12345a;
+            font-size: 17px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #f5f7fa;
+            color: #66768a;
+            font-size: 12px;
+            text-align: left;
+            padding: 15px 12px;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff2d6;
+            color: #ad7410;
+        }
+
+        .study {
+            background: #e1efff;
+            color: #2865a5;
+        }
+
+        .accepted {
+            background: #dff5e8;
+            color: #21834a;
+        }
+
+        .refused {
+            background: #ffe4e4;
+            color: #c03b3b;
+        }
+
+        .btn {
+            border: none;
+            background: #12345a;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #24547f;
+        }
+
+        .btn-light {
+            background: #e9eef4;
+            color: #12345a;
+        }
+
+        /* FILTERS */
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 11px;
+            border: 1px solid #dce2e9;
+            border-radius: 6px;
+            outline: none;
+            min-width: 170px;
+        }
+
+        /* WELCOME */
+
+        .welcome {
+            background: #12345a;
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #d4dfed;
+            font-size: 14px;
+        }
+
+        /* MENU CARDS */
+
+        .shortcuts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .shortcut {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #edf0f4;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .shortcut:hover {
+            transform: translateY(-3px);
+            border-color: #12345a;
+        }
+
+        .shortcut .icon {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .shortcut h3 {
+            color: #12345a;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .shortcut p {
+            color: #8290a0;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .shortcuts {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .sidebar {
+                width: 65px;
+                padding: 15px 5px;
+            }
+            .logo {
+                font-size: 12px;
+                padding: 5px;
+            }
+            .menu-title {
+                display: none;
+            }
+            .menu-item {
+                font-size: 0;
+                text-align: center;
+                padding: 15px 5px;
+            }
+            .menu-item span {
+                font-size: 19px;
+            }
+            .content {
+                padding: 15px;
+            }
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            .shortcuts {
+                grid-template-columns: 1fr;
+            }
+            .topbar {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">BANK<span>MANAGER</span></div>
+
+        <div class="menu-title">Menu principal</div>
+
+        <a class="menu-item active" onclick="showPage('home',this)">
+            <span>🏠</span> Accueil
+        </a>
+
+        <a class="menu-item" onclick="showPage('credits',this)">
+            <span>📁</span> Suivi des crédits
+        </a>
+
+        <a class="menu-item" onclick="showPage('new',this)">
+            <span>➕</span> Nouvelle demande
+        </a>
+
+        <div class="menu-title">Gestion</div>
+
+        <a class="menu-item" onclick="showPage('clients',this)">
+            <span>👥</span> Clients
+        </a>
+
+        <a class="menu-item" onclick="showPage('documents',this)">
+            <span>📄</span> Documents
+        </a>
+
+        <a class="menu-item" onclick="showPage('reports',this)">
+            <span>📊</span> Rapports
+        </a>
+
+        <div class="menu-title">Configuration</div>
+
+        <a class="menu-item" onclick="showPage('settings',this)">
+            <span>⚙️</span> Paramètres
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+            <h3 id="topTitle">Tableau de bord</h3>
+            <div class="user">👤 Administrateur</div>
+        </header>
+
+        <div class="content">
+
+            <!-- PAGE ACCUEIL -->
+
+            <section id="home" class="page active">
+
+                <div class="welcome">
+                    <h2>Bienvenue sur votre espace de gestion</h2>
+                    <p>
+                        Gérez et suivez facilement l'ensemble des demandes
+                        de crédit de votre établissement bancaire.
+                    </p>
+                </div>
+
+                <div class="page-title">
+                    <h2>Vue générale</h2>
+                    <p>Voici un aperçu de votre activité bancaire.</p>
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <small>Total des demandes</small>
+                        <h2>248</h2>
+                        <p>Demandes enregistrées</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <small>En attente</small>
+                        <h2>42</h2>
+                        <p>À traiter</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <small>Acceptées</small>
+                        <h2>156</h2>
+                        <p>Demandes validées</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <small>Refusées</small>
+                        <h2>50</h2>
+                        <p>Demandes rejetées</p>
+                    </div>
+
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Dernières demandes</h3>
+                        <button class="btn" onclick="showPage('credits')">
+                            Voir tout
+                        </button>
+                    </div>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>N° DOSSIER</th>
+                            <th>CLIENT</th>
+                            <th>TYPE CRÉDIT</th>
+                            <th>MONTANT</th>
+                            <th>STATUT</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr>
+                            <td>CR-2026-001</td>
+                            <td>Ahmed Benali</td>
+                            <td>Immobilier</td>
+                            <td>500 000 DH</td>
+                            <td><span class="status study">En étude</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>CR-2026-002</td>
+                            <td>Fatima Zahra</td>
+                            <td>Consommation</td>
+                            <td>80 000 DH</td>
+                            <td><span class="status accepted">Acceptée</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>CR-2026-003</td>
+                            <td>Youssef Amrani</td>
+                            <td>Automobile</td>
+                            <td>150 000 DH</td>
+                            <td><span class="status pending">En attente</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="page-title">
+                    <h2>Accès rapides</h2>
+                </div>
+
+                <div class="shortcuts">
+
+                    <div class="shortcut" onclick="showPage('credits')">
+                        <div class="icon">📁</div>
+                        <h3>Suivi des crédits</h3>
+                        <p>Consulter et gérer les dossiers de crédit.</p>
+                    </div>
+
+                    <div class="shortcut" onclick="showPage('new')">
+                        <div class="icon">➕</div>
+                        <h3>Nouvelle demande</h3>
+                        <p>Enregistrer une nouvelle demande de financement.</p>
+                    </div>
+
+                    <div class="shortcut" onclick="showPage('clients')">
+                        <div class="icon">👥</div>
+                        <h3>Gestion des clients</h3>
+                        <p>Consulter les informations des clients.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PAGE SUIVI CREDITS -->
+
+            <section id="credits" class="page">
+
+                <div class="page-title">
+                    <h2>Suivi des demandes de crédit</h2>
+                    <p>Consultez et gérez toutes les demandes enregistrées.</p>
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <small>Total demandes</small>
+                        <h2>248</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <small>En attente</small>
+                        <h2>42</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <small>En étude</small>
+                        <h2>35</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <small>Acceptées</small>
+                        <h2>156</h2>
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <h3>Liste des dossiers</h3>
+                        <button class="btn" onclick="showPage('new')">
+                            + Nouvelle demande
+                        </button>
+                    </div>
+
+                    <div class="filters">
+                        <input
+                                type="text"
+                                id="search"
+                                placeholder="Rechercher un client..."
+                                oninput="filterTable()">
+
+                        <select id="filterStatus" onchange="filterTable()">
+                            <option value="">Tous les statuts</option>
+                            <option value="En attente">En attente</option>
+                            <option value="En étude">En étude</option>
+                            <option value="Acceptée">Acceptée</option>
+                            <option value="Refusée">Refusée</option>
+                        </select>
+
+                        <select id="filterType" onchange="filterTable()">
+                            <option value="">Tous les crédits</option>
+                            <option>Immobilier</option>
+                            <option>Consommation</option>
+                            <option>Automobile</option>
+                            <option>Professionnel</option>
+                        </select>
+                    </div>
+
+                    <table id="creditTable">
+
+                        <thead>
+                        <tr>
+                            <th>N° DOSSIER</th>
+                            <th>CLIENT</th>
+                            <th>TYPE</th>
+                            <th>MONTANT (DH)</th>
+                            <th>DATE</th>
+                            <th>STATUT</th>
+                            <th>ACTION</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr>
+                            <td>CR-2026-001</td>
+                            <td>Ahmed Benali</td>
+                            <td>Immobilier</td>
+                            <td>500 000</td>
+                            <td>10/11/2026</td>
+                            <td><span class="status study">En étude</span></td>
+                            <td><button class="btn btn-light" onclick="alert('Dossier CR-2026-001')">Voir</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>CR-2026-002</td>
+                            <td>Fatima Zahra</td>
+                            <td>Consommation</td>
+                            <td>80 000</td>
+                            <td>09/11/2026</td>
+                            <td><span class="status accepted">Acceptée</span></td>
+                            <td><button class="btn btn-light" onclick="alert('Dossier CR-2026-002')">Voir</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>CR-2026-003</td>
+                            <td>Youssef Amrani</td>
+                            <td>Automobile</td>
+                            <td>150 000</td>
+                            <td>08/11/2026</td>
+                            <td><span class="status pending">En attente</span></td>
+                            <td><button class="btn btn-light" onclick="alert('Dossier CR-2026-003')">Voir</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>CR-2026-004</td>
+                            <td>Salma Idrissi</td>
+                            <td>Professionnel</td>
+                            <td>300 000</td>
+                            <td>07/11/2026</td>
+                            <td><span class="status refused">Refusée</span></td>
+                            <td><button class="btn btn-light" onclick="alert('Dossier CR-2026-004')">Voir</button></td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- AUTRES PAGES DEMO -->
+
+            <section id="new" class="page">
+                <div class="page-title">
+                    <h2>Nouvelle demande de crédit</h2>
+                    <p>Accédez au formulaire d'enregistrement des demandes.</p>
+                </div>
+                <div class="panel">
+                    <p>Module de création de demande de crédit.</p>
+                    <br>
+                    <button class="btn" onclick="alert('Intégrer ici le formulaire de crédit précédent')">
+                        Ouvrir le formulaire
+                    </button>
+                </div>
+            </section>
+
+            <section id="clients" class="page">
+                <div class="page-title">
+                    <h2>Gestion des clients</h2>
+                    <p>Répertoire des clients de la banque.</p>
+                </div>
+                <div class="panel">Module de gestion des clients.</div>
+            </section>
+
+            <section id="documents" class="page">
+                <div class="page-title">
+                    <h2>Gestion des documents</h2>
+                    <p>Consultation des pièces justificatives.</p>
+                </div>
+                <div class="panel">Module de gestion documentaire.</div>
+            </section>
+
+            <section id="reports" class="page">
+                <div class="page-title">
+                    <h2>Rapports et statistiques</h2>
+                    <p>Suivi des performances et des crédits.</p>
+                </div>
+                <div class="panel">Module de reporting bancaire.</div>
+            </section>
+
+            <section id="settings" class="page">
+                <div class="page-title">
+                    <h2>Paramètres</h2>
+                    <p>Configuration de l'application.</p>
+                </div>
+                <div class="panel">Module de configuration.</div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script>
+
+    // Navigation entre les pages
+
+    function showPage(pageId, element) {
+
+        document.querySelectorAll('.page').forEach(page => {
+            page.classList.remove('active');
+        });
+
+        document.getElementById(pageId).classList.add('active');
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.classList.remove('active');
+        });
+
+        if(element) {
+            element.classList.add('active');
+        } else {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                if(item.getAttribute('onclick').includes(pageId)) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        const titles = {
+            home: "Tableau de bord",
+            credits: "Suivi des crédits",
+            new: "Nouvelle demande",
+            clients: "Gestion des clients",
+            documents: "Documents",
+            reports: "Rapports",
+            settings: "Paramètres"
+        };
+
+        document.getElementById('topTitle').textContent =
+            titles[pageId] || "BankManager";
+    }
+
+    // Recherche et filtres
+
+    function filterTable() {
+
+        const search = document.getElementById('search')
+            .value.toLowerCase();
+
+        const status = document.getElementById('filterStatus')
+            .value;
+
+        const type = document.getElementById('filterType')
+            .value;
+
+        const rows = document.querySelectorAll('#creditTable tbody tr');
+
+        rows.forEach(row => {
+
+            const text = row.innerText.toLowerCase();
+
+            const statusText = row.cells[5].innerText;
+            const typeText = row.cells[2].innerText;
+
+            const matchSearch = text.includes(search);
+            const matchStatus = !status || statusText === status;
+            const matchType = !type || typeText === type;
+
+            row.style.display =
+                matchSearch && matchStatus && matchType
+                ? ""
+                : "none";
+        });
+    }
+
+</script>
+
+</body>
+</html>

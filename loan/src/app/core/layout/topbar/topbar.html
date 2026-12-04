@@ -1,0 +1,9 @@
+<header class="topbar">
+  <h3>{{ title() }}</h3>
+  <div class="user-area">
+    <span class="user">👤 {{ username() }} · {{ profileLabel() }}</span>
+    <button type="button" class="btn btn-light logout-btn" (click)="logout()">
+      Déconnexion
+    </button>
+  </div>
+</header>

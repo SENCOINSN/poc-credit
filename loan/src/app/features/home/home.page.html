@@ -1,0 +1,56 @@
+<div class="welcome">
+  <h2>Bienvenue sur votre espace de gestion</h2>
+  <p>
+    Gérez et suivez facilement l'ensemble des demandes de crédit de votre
+    établissement bancaire.
+  </p>
+</div>
+
+<app-page-header
+  title="Vue générale"
+  subtitle="Voici un aperçu de votre activité bancaire."
+/>
+
+<div class="stats">
+  <app-stat-card
+    label="Total des demandes"
+    [value]="stats().total"
+    hint="Demandes enregistrées"
+  />
+  <app-stat-card label="En attente" [value]="stats().pending" hint="À traiter" />
+  <app-stat-card
+    label="Acceptées"
+    [value]="stats().accepted"
+    hint="Demandes validées"
+  />
+  <app-stat-card
+    label="Refusées"
+    [value]="stats().rejected"
+    hint="Demandes rejetées"
+  />
+</div>
+
+<app-panel title="Dernières demandes">
+  <a panelActions class="btn" routerLink="/credits">Voir tout</a>
+  <app-data-table [columns]="columns" [data]="recent()" />
+</app-panel>
+
+<app-page-header title="Accès rapides" />
+
+<div class="shortcuts">
+  <a class="shortcut" routerLink="/credits">
+    <div class="icon">📁</div>
+    <h3>Suivi des crédits</h3>
+    <p>Consulter et gérer les dossiers de crédit.</p>
+  </a>
+  <a class="shortcut" routerLink="/clients">
+    <div class="icon">👥</div>
+    <h3>Gestion des clients</h3>
+    <p>Consulter les informations des clients.</p>
+  </a>
+  <a class="shortcut" routerLink="/documents">
+    <div class="icon">📄</div>
+    <h3>Documents</h3>
+    <p>Accéder aux justificatifs des dossiers.</p>
+  </a>
+</div>

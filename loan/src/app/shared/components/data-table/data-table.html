@@ -1,0 +1,50 @@
+@if (data().length === 0) {
+  <app-empty-state [message]="emptyMessage()" />
+} @else {
+  <table>
+    <thead>
+      <tr>
+        @for (col of columns(); track col.key) {
+          <th [class]="col.cssClass">{{ col.header }}</th>
+        }
+        @if (actions().length) {
+          <th>ACTION</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of data(); track trackByKey() ? $any(row)[trackByKey()] : $index) {
+        <tr>
+          @for (col of columns(); track col.key) {
+            <td [class]="col.cssClass">
+              @if (col.cellTemplate) {
+                <ng-container
+                  [ngTemplateOutlet]="col.cellTemplate"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                />
+              } @else if (col.cell) {
+                {{ col.cell(row) }}
+              } @else {
+                {{ resolve(row, col.key) }}
+              }
+            </td>
+          }
+          @if (actions().length) {
+            <td>
+              @for (action of actions(); track action.label) {
+                <button
+                  type="button"
+                  class="btn"
+                  [class]="action.cssClass || 'btn-light'"
+                  (click)="action.onClick(row); rowAction.emit({ action: action.label, row })"
+                >
+                  {{ action.label }}
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

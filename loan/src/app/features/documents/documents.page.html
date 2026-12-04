@@ -1,0 +1,33 @@
+<app-page-header
+  title="Gestion des documents"
+  subtitle="Sélectionnez un dossier (reference) pour consulter ses justificatifs."
+/>
+
+<app-panel title="Documents">
+  <div class="docs-toolbar">
+    <label>
+      Dossier
+      <select
+        [ngModel]="selectedReference()"
+        (ngModelChange)="onReferenceChange($event)"
+      >
+        <option value="">Choisir une reference…</option>
+        @for (c of credits(); track c.reference) {
+          <option [value]="c.reference">
+            {{ c.reference }} — {{ c.clientName || c.clientEmail }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (error()) {
+    <p class="error-message">{{ error() }}</p>
+  }
+
+  @if (selectedReference()) {
+    <app-data-table [columns]="columns" [data]="rows()" />
+  } @else {
+    <p class="muted">Aucun dossier sélectionné.</p>
+  }
+</app-panel>

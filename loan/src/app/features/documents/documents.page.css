@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.docs-toolbar {
+  margin-bottom: 16px;
+}
+
+.docs-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #526276;
+  font-weight: 600;
+  max-width: 420px;
+}
+
+.docs-toolbar select {
+  padding: 10px 12px;
+  border: 1px solid #dce2e9;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.muted {
+  color: #8390a1;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #b42318;
+  margin-bottom: 12px;
+}
