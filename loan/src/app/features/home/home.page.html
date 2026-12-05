@@ -30,6 +30,39 @@
   />
 </div>
 
+<section class="charts" aria-label="Statistiques des demandes de crédit">
+  <app-panel title="État des demandes">
+    <div class="status-chart">
+      <div class="donut" [style.background]="statusGradient()" role="img"
+        [attr.aria-label]="'Répartition de ' + stats().total + ' demandes par statut'">
+        <div class="donut-center"><strong>{{ stats().total }}</strong><span>demandes</span></div>
+      </div>
+      <div class="legend">
+        @for (item of statusChart(); track item.label) {
+          <div class="legend-row">
+            <span class="legend-dot" [style.background]="item.color"></span>
+            <span>{{ item.label }}</span><strong>{{ item.value }}</strong>
+          </div>
+        }
+      </div>
+    </div>
+    <p class="chart-note">Les dossiers validés incluent les crédits acceptés, contractés ou débloqués.</p>
+  </app-panel>
+
+  <app-panel title="Demandes par type de crédit">
+    <div class="type-chart">
+      @for (item of typeChart(); track item.label) {
+        <div class="type-row">
+          <div class="type-label"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></div>
+          <div class="bar-track" role="img" [attr.aria-label]="item.label + ': ' + item.value + ' demandes, ' + item.percent + '%'">
+            <span class="bar-fill" [style.width.%]="item.percent"></span>
+          </div>
+        </div>
+      }
+    </div>
+  </app-panel>
+</section>
+
 <app-panel title="Dernières demandes">
   <a panelActions class="btn" routerLink="/credits">Voir tout</a>
   <app-data-table [columns]="columns" [data]="recent()" />

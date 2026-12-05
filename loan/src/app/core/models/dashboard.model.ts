@@ -11,4 +11,5 @@ export interface DashboardStats {
 export interface DashboardSummary {
   stats: DashboardStats;
   recentApplications: CreditApplication[];
+  allApplications: CreditApplication[];
 }

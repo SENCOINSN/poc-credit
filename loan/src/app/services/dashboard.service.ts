@@ -13,6 +13,7 @@ export class DashboardService {
       map((applications) => ({
         stats: this.computeStats(applications.map((a) => a.status)),
         recentApplications: applications.slice(0, 5),
+        allApplications: applications,
       }))
     );
   }
