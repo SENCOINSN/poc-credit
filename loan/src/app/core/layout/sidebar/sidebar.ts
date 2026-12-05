@@ -49,6 +49,36 @@ export class Sidebar {
       ];
     }
 
+  if(this.auth.isAdmin()){
+       return [
+           {
+                   title: 'Menu principal',
+                   items: [
+                     { label: 'Accueil', icon: '🏠', route: '/home', exact: true },
+                     {
+                       label: 'Suivi des crédits',
+                       icon: '📁',
+                       route: '/credits',
+                       exact: true,
+                     },
+                   ],
+                 },
+                 {
+                   title: 'Gestion',
+                   items: [
+                     { label: 'Clients', icon: '👥', route: '/clients' },
+                     { label: 'Documents', icon: '📄', route: '/documents' },
+                     { label: 'Rapports', icon: '📊', route: '/reports' },
+                   ],
+                 },
+                 {
+                   title: 'Configuration',
+                   items: [{ label: 'Paramètres', icon: '⚙️', route: '/settings' }],
+                 },
+               ];
+
+      }
+
     // Manager / KYC / Advisor / Admin : liste sans saisie
     const sections: MenuSection[] = [
       {
@@ -62,19 +92,7 @@ export class Sidebar {
             exact: true,
           },
         ],
-      },
-      {
-        title: 'Gestion',
-        items: [
-          { label: 'Clients', icon: '👥', route: '/clients' },
-          { label: 'Documents', icon: '📄', route: '/documents' },
-          { label: 'Rapports', icon: '📊', route: '/reports' },
-        ],
-      },
-      {
-        title: 'Configuration',
-        items: [{ label: 'Paramètres', icon: '⚙️', route: '/settings' }],
-      },
+      }
     ];
 
     return sections;

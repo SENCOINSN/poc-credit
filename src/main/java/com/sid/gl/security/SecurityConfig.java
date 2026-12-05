@@ -67,14 +67,16 @@ public class SecurityConfig {
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         .requestMatchers(HttpMethod.GET, LoanApiPath.BY_REFERENCE_PATTERN)
                         .hasAnyRole(
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         /* Documents justificatifs */
                         .requestMatchers(HttpMethod.POST, LoanApiPath.DOCUMENTS_PATTERN)
@@ -89,27 +91,31 @@ public class SecurityConfig {
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         .requestMatchers(HttpMethod.GET, LoanApiPath.DOCUMENT_BY_ID_PATTERN)
                         .hasAnyRole(
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         .requestMatchers(HttpMethod.GET, LoanApiPath.DOCUMENT_DOWNLOAD_PATTERN)
                         .hasAnyRole(
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         .requestMatchers(HttpMethod.DELETE, LoanApiPath.DOCUMENT_BY_ID_PATTERN)
                         .hasAnyRole(
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         /* Workflow */
                         .requestMatchers(HttpMethod.POST, LoanApiPath.START_WORKFLOW_PATTERN)
@@ -136,7 +142,8 @@ public class SecurityConfig {
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         .requestMatchers(HttpMethod.POST, LoanApiPath.CONTRACT_SIGNED_PATTERN)
                         .hasAnyRole(
@@ -150,7 +157,8 @@ public class SecurityConfig {
                                 SecurityRoles.CLIENT,
                                 SecurityRoles.KYC,
                                 SecurityRoles.ADVISOR,
-                                SecurityRoles.MANAGER
+                                SecurityRoles.MANAGER,
+                                SecurityRoles.ADMIN
                         )
                         .anyRequest().authenticated()
                 )

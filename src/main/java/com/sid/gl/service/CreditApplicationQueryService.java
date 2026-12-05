@@ -60,6 +60,10 @@ public class CreditApplicationQueryService {
                     )
             ));
         }
+
+        if (SecurityUtils.hasRole(SecurityRoles.ADMIN)) {
+            return map(creditApplicationRepository.findAllForAdmin());
+        }
         if (SecurityUtils.hasRole(SecurityRoles.CLIENT)) {
             return listMine();
         }

@@ -87,5 +87,13 @@ public interface CreditApplicationRepository extends JpaRepository<CreditApplica
             """)
     List<CreditApplication> searchByClientOrReference(@Param("search") String search);
 
+    @Query("""
+            SELECT c FROM CreditApplication c
+            LEFT JOIN FETCH c.client
+            LEFT JOIN FETCH c.documents
+            ORDER BY c.createdAt DESC
+            """)
+    List<CreditApplication> findAllForAdmin();
+
     long countByStatus(CreditStatus status);
 }

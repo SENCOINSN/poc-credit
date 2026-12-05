@@ -120,6 +120,12 @@ export class AuthService {
     return this.hasRole(AppRoles.CLIENT) && !this.isStaff();
   }
 
+// only admin
+
+  isAdmin():boolean{
+    return this.hasRole(AppRoles.ADMIN);
+  }
+
   /** Seul le client peut créer une demande (menu saisie). */
   canCreateApplication(): boolean {
     return this.isClientOnly();
