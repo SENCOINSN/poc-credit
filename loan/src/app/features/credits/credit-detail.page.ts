@@ -7,7 +7,7 @@ import { AppRoles } from '../../core/auth/roles';
 import { AuthService } from '../../core/auth/auth.service';
 import { CreditApplication } from '../../core/models/credit-application.model';
 import { Document } from '../../core/models/document.model';
-import { CreditStatus } from '../../core/models/enums';
+import { CreditStatus, DocumentType } from '../../core/models/enums';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { Panel } from '../../shared/components/panel/panel';
@@ -51,6 +51,13 @@ export class CreditDetailPage {
   readonly reference = this.route.snapshot.paramMap.get('id') ?? '';
   readonly credit = signal<CreditApplication | undefined>(undefined);
   readonly documents = signal<Document[]>([]);
+  readonly additionalDocumentTypes = Object.values(DocumentType);
+  readonly additionalDocuments = signal<{ type: DocumentType; file: File | null }[]>([
+    { type: DocumentType.AUTRE, file: null },
+  ]);
+  readonly hasAdditionalDocument = computed(() =>
+    this.additionalDocuments().some((item) => !!item.file)
+  );
   readonly loading = signal(true);
   readonly acting = signal(false);
   readonly scoring = signal(false);
@@ -244,7 +251,72 @@ export class CreditDetailPage {
   }
 
   completeDocuments(): void {
-    this.runDecision(() => this.workflow.completeDocuments(this.reference));
+    this.error.set('');
+    this.success.set('');
+    const items = this.additionalDocuments()
+      .filter((item): item is { type: DocumentType; file: File } => !!item.file)
+      .map((item) => ({ type: item.type, file: item.file }));
+    if (!items.length) {
+      this.error.set('Ajoutez au moins un document avant de renvoyer le dossier.');
+      return;
+    }
+
+    this.acting.set(true);
+    this.documentService.uploadBatch(this.reference, items).subscribe({
+      next: () => {
+        this.workflow.completeDocuments(this.reference).subscribe({
+          next: (res) => {
+            this.acting.set(false);
+            this.additionalDocuments.set([{ type: DocumentType.AUTRE, file: null }]);
+            this.success.set(
+              `${res.message || 'Complément transmis.'} Le dossier est renvoyé au service KYC et repassera en attente de validation KYC.`
+            );
+            this.reload();
+          },
+          error: (err) => {
+            this.acting.set(false);
+            this.error.set(err?.error?.message || err?.message || 'Impossible de transmettre le dossier au KYC');
+            this.reload();
+          },
+        });
+      },
+      error: (err) => {
+        this.acting.set(false);
+        this.error.set(err?.error?.message || err?.message || 'Impossible d’uploader les documents complémentaires');
+      },
+    });
+  }
+
+  addAdditionalDocument(): void {
+    this.additionalDocuments.update((items) => [...items, { type: DocumentType.AUTRE, file: null }]);
+  }
+
+  setAdditionalDocumentType(index: number, type: DocumentType): void {
+    this.additionalDocuments.update((items) =>
+      items.map((item, i) => (i === index ? { ...item, type } : item))
+    );
+  }
+
+  removeAdditionalDocument(index: number): void {
+    this.additionalDocuments.update((items) => items.filter((_, i) => i !== index));
+  }
+
+  setAdditionalDocumentFile(index: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    if (file) {
+      try {
+        this.documentService.assertAllowedFile(file);
+        this.error.set('');
+      } catch (err) {
+        this.error.set(err instanceof Error ? err.message : 'Format de fichier non autorisé');
+        input.value = '';
+        return;
+      }
+    }
+    this.additionalDocuments.update((items) =>
+      items.map((item, i) => (i === index ? { ...item, file } : item))
+    );
   }
 
   openContractPreview(): void {

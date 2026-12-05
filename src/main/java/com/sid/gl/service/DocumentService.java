@@ -133,19 +133,8 @@ public class DocumentService {
             return DocumentResponse.from(sameContent.get());
         }
 
-        // Même type déjà uploadé → conserver l'ancien, pas de nouvel objet MinIO
-        Optional<Document> sameType = documentRepository
-                .findFirstByCreditApplicationIdAndTypeOrderByUploadedAtDesc(application.getId(), type);
-        if (sameType.isPresent() && documentStorageService.objectExists(sameType.get())) {
-            log.info(
-                    "Document type {} déjà présent, conservation — ref={} docId={}",
-                    type,
-                    application.getReference(),
-                    sameType.get().getId()
-            );
-            return DocumentResponse.from(sameType.get());
-        }
-
+        // Autoriser un nouveau document du même type (par exemple un justificatif
+        // mis à jour après une demande de complément KYC). L'ancien reste conservé.
         String fileName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "document";
         String contentType = normalizeContentType(file.getContentType(), fileName);
 

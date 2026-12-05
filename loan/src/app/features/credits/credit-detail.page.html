@@ -221,15 +221,54 @@
       @if (showClientDocsCompleted()) {
         <div class="action-block">
           <h4>Complément de dossier</h4>
-          <p class="muted">Endpoint : POST …/documents/completed</p>
+          <p class="muted">
+            Ajoutez les justificatifs demandés par le KYC. Après l’envoi, votre dossier repassera
+            en attente de validation KYC.
+          </p>
+          <div class="additional-documents">
+            @for (item of additionalDocuments(); track $index) {
+              <div class="additional-document-row">
+                <label>
+                  Type de document
+                  <select
+                    [ngModel]="item.type"
+                    (ngModelChange)="setAdditionalDocumentType($index, $event)"
+                    [name]="'additionalType' + $index"
+                    [disabled]="acting()"
+                  >
+                    @for (type of additionalDocumentTypes; track type) {
+                      <option [ngValue]="type">{{ documentService.typeLabel(type) }}</option>
+                    }
+                  </select>
+                </label>
+                <label>
+                  Fichier (PDF, PNG ou JPEG)
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpeg,.jpg,application/pdf,image/png,image/jpeg"
+                    (change)="setAdditionalDocumentFile($index, $event)"
+                    [disabled]="acting()"
+                  />
+                </label>
+                @if (additionalDocuments().length > 1) {
+                  <button type="button" class="btn btn-light btn-tiny" (click)="removeAdditionalDocument($index)" [disabled]="acting()">
+                    Retirer
+                  </button>
+                }
+              </div>
+            }
+          </div>
           <div class="action-row">
+            <button type="button" class="btn btn-light" [disabled]="acting()" (click)="addAdditionalDocument()">
+              Ajouter un document
+            </button>
             <button
               type="button"
               class="btn"
-              [disabled]="acting()"
+              [disabled]="acting() || !hasAdditionalDocument()"
               (click)="completeDocuments()"
             >
-              Documents complémentaires fournis
+              {{ acting() ? 'Envoi en cours…' : 'Renvoyer le dossier au KYC' }}
             </button>
           </div>
         </div>
