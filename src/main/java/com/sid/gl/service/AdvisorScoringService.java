@@ -53,6 +53,7 @@ public class AdvisorScoringService {
                 request.monthlyDebt() != null ? request.monthlyDebt() : BigDecimal.ZERO,
                 app.getAmount(),
                 app.getDurationMonths(),
+                app.getInterestRate(),
                 request.employmentSeniorityMonths() != null ? request.employmentSeniorityMonths() : 0,
                 request.age() != null ? request.age() : 0,
                 request.existingClient(),
@@ -60,6 +61,7 @@ public class AdvisorScoringService {
         );
 
         ScoringResult result = scoringEngine.calculate(input);
+        app.setMonthlyPayment(input.monthlyPayment());
 
         // Persiste le score comme aide ; la décision métier reste MANUELLE (Advisor).
         app.setScore(result.score());

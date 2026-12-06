@@ -27,6 +27,8 @@ public class WeightedScoringEngine implements ScoringEngine {
 
         details.put("debtToIncomeRatio", input.debtToIncomeRatio());
         details.put("loanToIncomeRatio", input.loanToIncomeRatio());
+        details.put("monthlyPayment", input.monthlyPayment().doubleValue());
+        details.put("totalMonthlyDebt", input.totalMonthlyDebt().doubleValue());
 
         // 1) Conditions REJECT bloquantes
         for (ScoringProperties.Condition condition : properties.getConditions()) {

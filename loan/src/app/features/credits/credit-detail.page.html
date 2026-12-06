@@ -14,6 +14,8 @@
       <p><strong>Type :</strong> {{ creditService.typeLabel(c.creditType) }}</p>
       <p><strong>Montant :</strong> {{ c.amount | currencyDh }}</p>
       <p><strong>Durée :</strong> {{ c.durationMonths ?? '—' }} mois</p>
+      <p><strong>Taux annuel :</strong> {{ c.interestRate ?? 0 }} %</p>
+      <p><strong>Échéance mensuelle estimée :</strong> {{ estimatedMonthlyPayment() | currencyDh }}</p>
       <p><strong>Date :</strong> {{ creditService.formatDate(c.createdAt) }}</p>
       <p>
         <strong>Statut :</strong>
@@ -121,7 +123,7 @@
               <input type="number" [(ngModel)]="monthlyIncome" name="monthlyIncome" min="1" />
             </label>
             <label>
-              Charges / dettes mensuelles (DH)
+              Dettes mensuelles existantes (DH)
               <input type="number" [(ngModel)]="monthlyDebt" name="monthlyDebt" min="0" />
             </label>
             <label>
@@ -146,6 +148,15 @@
               Garant
             </label>
           </div>
+          @if (credit(); as application) {
+            <div class="payment-preview">
+              <strong>Mensualité estimée : {{ estimatedMonthlyPayment() | currencyDh }}</strong>
+              <span>
+                Calculée sur {{ application.durationMonths }} mois à {{ application.interestRate ?? 0 }} % annuel.
+                Cette mensualité est incluse dans le taux d’endettement du scoring.
+              </span>
+            </div>
+          }
           <div class="action-row">
             <button
               type="button"

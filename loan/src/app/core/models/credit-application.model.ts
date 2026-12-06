@@ -20,8 +20,9 @@ export interface CreditApplication {
   creditType: CreditType;
   amount: number;
   durationMonths?: number;
-  purpose?: string;
   interestRate?: number | null;
+  monthlyPayment?: number | null;
+  purpose?: string;
   status: CreditStatus;
   currentValidationLevel?: string | null;
   score?: number | null;

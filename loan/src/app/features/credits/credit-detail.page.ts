@@ -130,6 +130,22 @@ export class CreditDetailPage {
     return !!c && c.status === CreditStatus.ACCEPTED;
   });
 
+  readonly estimatedMonthlyPayment = computed(() => {
+    const application = this.credit();
+    if (!application || !application.durationMonths || application.durationMonths <= 0) {
+      return null;
+    }
+    const amount = application.amount;
+    const months = application.durationMonths;
+    const annualRate = application.interestRate ?? 0;
+    if (annualRate <= 0) {
+      return Math.round((amount / months) * 100) / 100;
+    }
+    const monthlyRate = annualRate / 1200;
+    const factor = Math.pow(1 + monthlyRate, months);
+    return Math.round(((amount * monthlyRate * factor) / (factor - 1)) * 100) / 100;
+  });
+
   /** Signature réservée au client (scelle le workflow → déblocage). */
   readonly canSignContract = computed(() => this.showContractActions() && this.isClient);
 

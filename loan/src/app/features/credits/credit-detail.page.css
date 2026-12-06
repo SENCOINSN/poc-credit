@@ -179,6 +179,23 @@
   margin: 0 0 6px;
 }
 
+.payment-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  color: #21466f;
+  background: #f0f6ff;
+  border: 1px solid #d7e5f8;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.payment-preview span {
+  color: #65758b;
+  font-size: 13px;
+}
+
 .mt {
   margin-top: 18px;
 }
