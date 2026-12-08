@@ -3,6 +3,16 @@
   subtitle="Renseignez les informations du crédit puis joignez vos justificatifs."
 />
 
+<a
+  class="simulator-link"
+  routerLink="/credits/simulator"
+  [queryParams]="{ amount: amount, durationMonths: durationMonths, interestRate: interestRate }"
+>
+  <span class="simulator-icon">🧮</span>
+  <span><strong>Vous hésitez sur la durée ?</strong><small>Simulez et comparez vos mensualités avant d’envoyer la demande.</small></span>
+  <span class="simulator-cta">Ouvrir le simulateur →</span>
+</a>
+
 <form class="new-credit-form" (ngSubmit)="$event.preventDefault()">
   <app-panel title="Informations de la demande">
     <div class="form-grid">

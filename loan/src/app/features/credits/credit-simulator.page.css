@@ -1,0 +1,47 @@
+:host { display: block; }
+
+.simulator-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.simulator-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #526276;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.simulator-inputs input {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dce2e9;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.scenario-intro { margin: 0 0 16px; color: #526276; }
+.table-wrap { width: 100%; overflow-x: auto; }
+.scenario-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.scenario-table th, .scenario-table td { padding: 13px 10px; border-bottom: 1px solid #e8edf3; text-align: left; white-space: nowrap; }
+.scenario-table th { color: #8390a1; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.scenario-table tbody tr:hover { background: #f8fafd; }
+.payment { color: #12345a; font-size: 15px; font-weight: 700; }
+.scenario-actions { display: flex; align-items: center; gap: 10px; }
+.remove-btn { padding: 7px 2px; color: #748096; background: none; border: 0; cursor: pointer; font: inherit; font-size: 12px; }
+.remove-btn:hover { color: #b42318; }
+.disclaimer, .muted { margin: 14px 0 0; color: #8390a1; font-size: 12px; }
+.error-message { margin: 12px 0 0; color: #b42318; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .simulator-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .simulator-inputs { grid-template-columns: 1fr; }
+}

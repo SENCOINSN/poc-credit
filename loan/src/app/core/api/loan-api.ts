@@ -11,6 +11,7 @@ export const LoanApi = {
   submitDraft: (reference: string) =>
     `/${encodeURIComponent(reference)}/submit`,
   mine: '/mine',
+  simulate: '/simulate',
   byReference: (reference: string) => `/${encodeURIComponent(reference)}`,
   documents: (reference: string) =>
     `/${encodeURIComponent(reference)}/documents`,

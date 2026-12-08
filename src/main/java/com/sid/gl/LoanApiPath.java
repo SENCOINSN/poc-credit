@@ -14,6 +14,7 @@ public final class LoanApiPath {
     public static final String SUBMIT_DRAFT = BASE + "/{reference}/submit";
     public static final String MY_LIST = BASE + "/mine";
     public static final String BY_REFERENCE = BASE + "/{reference}";
+    public static final String SIMULATE = BASE + "/simulate";
 
     public static final String CREATE_DRAFT_PATTERN = BASE + "/draft";
     public static final String SUBMIT_DRAFT_PATTERN = BASE + "/*/submit";

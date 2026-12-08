@@ -1,0 +1,74 @@
+<app-page-header
+  title="Simuler un crédit"
+  subtitle="Comparez les mensualités et le coût total de plusieurs durées avant de déposer votre demande."
+/>
+
+<app-panel title="Votre simulation">
+  <div class="simulator-inputs">
+    <label>
+      Montant souhaité (DH)
+      <input type="number" [ngModel]="amount()" (ngModelChange)="amount.set(+$event); requestSimulation()" name="amount" min="1" step="1000" />
+    </label>
+    <label>
+      Taux annuel (%)
+      <input type="number" [ngModel]="annualRate()" (ngModelChange)="annualRate.set(+$event); requestSimulation()" name="annualRate" min="0" max="100" step="0.01" />
+    </label>
+    <label>
+      Ajouter une durée (mois)
+      <input type="number" [ngModel]="durationToAdd()" (ngModelChange)="durationToAdd.set(+$event)" name="durationToAdd" min="1" max="360" />
+    </label>
+    <button type="button" class="btn" (click)="addDuration()">Comparer cette durée</button>
+  </div>
+  @if (error()) {
+    <p class="error-message">{{ error() }}</p>
+  }
+</app-panel>
+
+<app-panel title="Comparaison des échéances">
+  <p class="scenario-intro">
+    Pour un emprunt de <strong>{{ amount() | currencyDh }}</strong> à <strong>{{ annualRate() }} % par an</strong> :
+  </p>
+  @if (loading()) {
+    <p class="muted">Calcul des simulations…</p>
+  }
+  @if (results().length) {
+    <div class="table-wrap">
+      <table class="scenario-table">
+        <thead>
+          <tr>
+            <th>Durée</th>
+            <th>Mensualité estimée</th>
+            <th>Intérêts estimés</th>
+            <th>Montant total remboursé</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (result of results(); track result.months) {
+            <tr>
+              <td><strong>{{ result.months }} mois</strong></td>
+              <td class="payment">{{ result.monthlyPayment | currencyDh }} / mois</td>
+              <td>{{ result.totalInterest | currencyDh }}</td>
+              <td>{{ result.totalRepayment | currencyDh }}</td>
+              <td class="scenario-actions">
+                <button type="button" class="btn btn-light" (click)="useScenario(result.months)">
+                  Choisir cette durée
+                </button>
+                @if (results().length > 1) {
+                  <button type="button" class="remove-btn" (click)="removeDuration(result.months)" [attr.aria-label]="'Retirer la durée ' + result.months + ' mois'">
+                    Retirer
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="muted">Saisissez un montant valide pour afficher les simulations.</p>
+  }
+  <p class="disclaimer">
+    Estimation indicative calculée avec des mensualités constantes. Elle n’inclut pas l’assurance ni les frais annexes.
+  </p>
+</app-panel>

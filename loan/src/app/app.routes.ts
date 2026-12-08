@@ -37,6 +37,12 @@ export const routes: Routes = [
           import('./features/credits/new-credit.page').then((m) => m.NewCreditPage),
       },
       {
+        path: 'credits/simulator',
+        canActivate: [clientCreateGuard],
+        loadComponent: () =>
+          import('./features/credits/credit-simulator.page').then((m) => m.CreditSimulatorPage),
+      },
+      {
         path: 'credits/:id',
         loadComponent: () =>
           import('./features/credits/credit-detail.page').then((m) => m.CreditDetailPage),

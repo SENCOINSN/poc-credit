@@ -44,6 +44,12 @@ export class Sidebar {
               route: '/credits/new',
               exact: true,
             },
+            {
+              label: 'Simuler un crédit',
+              icon: '🧮',
+              route: '/credits/simulator',
+              exact: true,
+            },
           ],
         },
       ];

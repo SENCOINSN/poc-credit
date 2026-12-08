@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, of, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { CreateCreditApplicationRequest } from '../../core/models/credit-application.model';
@@ -29,15 +29,16 @@ export class NewCreditPage {
   private readonly documentService = inject(DocumentService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly CreditType = CreditType;
   readonly clientEmail = this.auth.getEmail() ?? '';
 
   creditType: CreditType | null = null;
-  amount: number | null = null;
-  durationMonths: number | null = null;
+  amount: number | null = this.numberQuery('amount');
+  durationMonths: number | null = this.numberQuery('durationMonths');
   purpose = '';
-  interestRate: number | null = null;
+  interestRate: number | null = this.numberQuery('interestRate', true);
 
   readonly documentSlots = signal<DocumentUploadSlot[]>(
     APPLICATION_DOCUMENT_TYPES.map((type) => ({
@@ -193,6 +194,13 @@ export class NewCreditPage {
     this.documentSlots.update((slots) =>
       slots.map((slot) => (slot.type === type ? { ...slot, file } : slot))
     );
+  }
+
+  private numberQuery(name: string, allowZero = false): number | null {
+    const raw = this.route.snapshot.queryParamMap.get(name);
+    if (raw === null) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && (allowZero ? value >= 0 : value > 0) ? value : null;
   }
 }
 
