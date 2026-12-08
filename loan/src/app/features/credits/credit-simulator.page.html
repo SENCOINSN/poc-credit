@@ -7,17 +7,22 @@
   <div class="simulator-inputs">
     <label>
       Montant souhaité (DH)
-      <input type="number" [ngModel]="amount()" (ngModelChange)="amount.set(+$event); requestSimulation()" name="amount" min="1" step="1000" />
+      <input type="number" [ngModel]="amount()" (ngModelChange)="updateAmount(+$event)" name="amount" min="1" step="1000" [disabled]="loading()" />
     </label>
     <label>
       Taux annuel (%)
-      <input type="number" [ngModel]="annualRate()" (ngModelChange)="annualRate.set(+$event); requestSimulation()" name="annualRate" min="0" max="100" step="0.01" />
+      <input type="number" [ngModel]="annualRate()" (ngModelChange)="updateAnnualRate(+$event)" name="annualRate" min="0" max="100" step="0.01" [disabled]="loading()" />
     </label>
     <label>
       Ajouter une durée (mois)
-      <input type="number" [ngModel]="durationToAdd()" (ngModelChange)="durationToAdd.set(+$event)" name="durationToAdd" min="1" max="360" />
+      <input type="number" [ngModel]="durationToAdd()" (ngModelChange)="durationToAdd.set(+$event)" name="durationToAdd" min="1" max="360" [disabled]="loading()" />
     </label>
-    <button type="button" class="btn" (click)="addDuration()">Comparer cette durée</button>
+    <button type="button" class="btn btn-light" (click)="addDuration()" [disabled]="loading()">Ajouter cette durée</button>
+  </div>
+  <div class="simulation-actions">
+    <button type="button" class="btn" [disabled]="loading() || !canSimulate()" (click)="simulate()">
+      {{ loading() ? 'Calcul en cours…' : 'Simuler les scénarios' }}
+    </button>
   </div>
   @if (error()) {
     <p class="error-message">{{ error() }}</p>
@@ -55,7 +60,7 @@
                   Choisir cette durée
                 </button>
                 @if (results().length > 1) {
-                  <button type="button" class="remove-btn" (click)="removeDuration(result.months)" [attr.aria-label]="'Retirer la durée ' + result.months + ' mois'">
+                  <button type="button" class="remove-btn" (click)="removeDuration(result.months)" [disabled]="loading()" [attr.aria-label]="'Retirer la durée ' + result.months + ' mois'">
                     Retirer
                   </button>
                 }
@@ -66,7 +71,7 @@
       </table>
     </div>
   } @else {
-    <p class="muted">Saisissez un montant valide pour afficher les simulations.</p>
+    <p class="muted">Renseignez les paramètres, puis lancez la simulation pour afficher les résultats.</p>
   }
   <p class="disclaimer">
     Estimation indicative calculée avec des mensualités constantes. Elle n’inclut pas l’assurance ni les frais annexes.

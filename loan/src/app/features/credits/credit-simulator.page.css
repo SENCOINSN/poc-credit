@@ -7,6 +7,8 @@
   gap: 14px;
 }
 
+.simulation-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+
 .simulator-inputs label {
   display: flex;
   flex-direction: column;

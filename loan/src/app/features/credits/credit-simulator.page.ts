@@ -1,8 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EMPTY, Subject, catchError, debounceTime, finalize, switchMap } from 'rxjs';
 import { CurrencyDhPipe } from '../../shared/pipes/currency-dh.pipe';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { Panel } from '../../shared/components/panel/panel';
@@ -19,7 +17,6 @@ export class CreditSimulatorPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly simulationService = inject(LoanSimulationService);
-  private readonly simulationRequests = new Subject<void>();
 
   readonly amount = signal(this.queryNumber('amount') ?? 150000);
   readonly annualRate = signal(this.queryNumber('interestRate', true) ?? 4.5);
@@ -28,38 +25,44 @@ export class CreditSimulatorPage {
   readonly error = signal('');
   readonly loading = signal(false);
   readonly results = signal<LoanSimulationScenario[]>([]);
+  readonly canSimulate = computed(() =>
+    Number.isFinite(this.amount()) && this.amount() > 0
+    && Number.isFinite(this.annualRate()) && this.annualRate() >= 0 && this.annualRate() <= 100
+    && this.durations().length > 0
+  );
 
-  constructor() {
-    this.simulationRequests
-      .pipe(
-        debounceTime(250),
-        switchMap(() => {
-          if (!Number.isFinite(this.amount()) || this.amount() <= 0
-              || !Number.isFinite(this.annualRate()) || this.annualRate() < 0
-              || !this.durations().length) {
-            this.results.set([]);
-            this.loading.set(false);
-            return EMPTY;
-          }
-          this.loading.set(true);
-          this.error.set('');
-          return this.simulationService.simulate({
-            amount: this.amount(),
-            annualInterestRate: this.annualRate(),
-            durationsMonths: this.durations(),
-          }).pipe(
-            catchError((err) => {
-              this.results.set([]);
-              this.error.set(err?.error?.message || err?.error?.detail || 'La simulation est momentanément indisponible.');
-              return EMPTY;
-            }),
-            finalize(() => this.loading.set(false))
-          );
-        }),
-        takeUntilDestroyed()
-      )
-      .subscribe((response) => this.results.set(response.scenarios));
-    this.requestSimulation();
+  simulate(): void {
+    this.error.set('');
+    if (!this.canSimulate()) {
+      this.error.set('Vérifiez le montant, le taux annuel et les durées à comparer.');
+      return;
+    }
+    this.loading.set(true);
+    this.simulationService.simulate({
+      amount: this.amount(),
+      annualInterestRate: this.annualRate(),
+      durationsMonths: this.durations(),
+    }).subscribe({
+      next: (response) => {
+        this.results.set(response.scenarios);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.results.set([]);
+        this.loading.set(false);
+        this.error.set(err?.error?.message || err?.error?.detail || 'La simulation est momentanément indisponible.');
+      },
+    });
+  }
+
+  updateAmount(value: number): void {
+    this.amount.set(value);
+    this.clearResults();
+  }
+
+  updateAnnualRate(value: number): void {
+    this.annualRate.set(value);
+    this.clearResults();
   }
 
   addDuration(): void {
@@ -73,17 +76,13 @@ export class CreditSimulatorPage {
       return;
     }
     this.durations.update((items) => [...items, this.durationToAdd()]);
-    this.requestSimulation();
+    this.clearResults();
   }
 
   removeDuration(months: number): void {
     if (this.durations().length <= 1) return;
     this.durations.update((items) => items.filter((item) => item !== months));
-    this.requestSimulation();
-  }
-
-  requestSimulation(): void {
-    this.simulationRequests.next();
+    this.clearResults();
   }
 
   useScenario(months: number): void {
@@ -94,6 +93,11 @@ export class CreditSimulatorPage {
         interestRate: this.annualRate(),
       },
     });
+  }
+
+  private clearResults(): void {
+    this.results.set([]);
+    this.error.set('');
   }
 
   private queryNumber(name: string, allowZero = false): number | null {

@@ -9,7 +9,6 @@ spring:
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?currentSchema=db_credit}
-
     username: ${SPRING_DATASOURCE_USERNAME:temporal}
     password: ${SPRING_DATASOURCE_PASSWORD:temporal}
     driver-class-name: org.postgresql.Driver
